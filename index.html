@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Prompt HR · Bán lẻ chuỗi F&B · PeopleOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Be+Vietnam+Pro:wght@300;400;500;600&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --w-deep: #0A1628;
+  --w-navy: #0D2240;
+  --w-teal: #1A6B8A;
+  --w-cyan: #2BB5C8;
+  --w-mist: #8ECFD9;
+  --w-foam: #BDE8EE;
+  --w-pale: #E8F6F9;
+  --gold: #C9A84C;
+  --gold-dim: #8A6F2E;
+  --gold-bright: #F0C84A;
+  --white: #F5F2EC;
+  --text: #D4E8ED;
+  --text-dim: #7AABB8;
+  --border: rgba(43,181,200,0.15);
+  --border-bright: rgba(43,181,200,0.35);
+  --rec: #2BB5C8;
+  --dev: #4ECDC4;
+  --perf: #C9A84C;
+  --str: #1A6B8A;
+  --cul: #7B8F6E;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Be Vietnam Pro',sans-serif;
+  background:var(--w-deep);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* === WATER RIPPLE BG === */
+body::before{
+  content:'';
+  position:fixed;top:0;left:0;right:0;bottom:0;
+  background:
+    radial-gradient(ellipse 120% 60% at 20% 80%, rgba(26,107,138,0.18) 0%, transparent 60%),
+    radial-gradient(ellipse 80% 80% at 80% 20%, rgba(43,181,200,0.1) 0%, transparent 50%),
+    radial-gradient(ellipse 60% 40% at 50% 50%, rgba(10,22,40,0.4) 0%, transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* === LAYOUT === */
+.app{display:flex;min-height:100vh;position:relative;z-index:1}
+
+/* === SIDEBAR === */
+.sidebar{
+  width:280px;flex-shrink:0;
+  background:rgba(13,34,64,0.85);
+  border-right:1px solid var(--border);
+  backdrop-filter:blur(16px);
+  display:flex;flex-direction:column;
+  position:sticky;top:0;height:100vh;
+  overflow-y:auto;
+}
+
+.sidebar-logo{
+  padding:28px 24px 20px;
+  border-bottom:1px solid var(--border);
+}
+.sidebar-logo .brand{
+  font-family:'Cormorant Garamond',serif;
+  font-size:11px;letter-spacing:0.25em;
+  text-transform:uppercase;color:var(--w-cyan);
+  margin-bottom:6px;opacity:0.8;
+}
+.sidebar-logo .title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:20px;font-weight:600;
+  color:var(--white);line-height:1.2;
+}
+.sidebar-logo .sub{
+  font-size:11px;color:var(--text-dim);
+  margin-top:4px;letter-spacing:0.05em;
+}
+
+/* water mark */
+.watermark{
+  font-family:'Cormorant Garamond',serif;
+  font-size:80px;font-weight:300;
+  color:rgba(43,181,200,0.04);
+  position:absolute;bottom:60px;right:10px;
+  pointer-events:none;line-height:1;
+  user-select:none;
+}
+
+/* filter tabs */
+.filter-tabs{
+  padding:16px 16px 8px;
+  border-bottom:1px solid var(--border);
+}
+.filter-tabs .label{
+  font-size:10px;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--text-dim);margin-bottom:8px;
+}
+.tab-btn{
+  display:flex;align-items:center;gap:8px;
+  width:100%;padding:7px 10px;border:none;
+  background:transparent;cursor:pointer;
+  border-radius:6px;margin-bottom:2px;
+  font-family:'Be Vietnam Pro',sans-serif;
+  font-size:12px;color:var(--text-dim);
+  transition:all 0.2s;text-align:left;
+}
+.tab-btn:hover{background:rgba(43,181,200,0.08);color:var(--text)}
+.tab-btn.active{background:rgba(43,181,200,0.14);color:var(--w-cyan)}
+.tab-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.tab-btn.active .tab-dot{box-shadow:0 0 6px currentColor}
+
+/* prompt nav */
+.prompt-nav{
+  flex:1;overflow-y:auto;padding:12px 8px;
+}
+.prompt-nav::-webkit-scrollbar{width:3px}
+.prompt-nav::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:2px}
+.nav-item{
+  display:flex;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:6px;
+  cursor:pointer;transition:all 0.18s;
+  margin-bottom:1px;
+}
+.nav-item:hover{background:rgba(43,181,200,0.07)}
+.nav-item.active{background:rgba(43,181,200,0.13)}
+.nav-num{
+  font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--gold);opacity:0.7;flex-shrink:0;width:22px;
+}
+.nav-title{font-size:11.5px;color:var(--text-dim);line-height:1.3}
+.nav-item.active .nav-title{color:var(--text)}
+.nav-cat{
+  width:4px;height:4px;border-radius:50%;
+  flex-shrink:0;margin-left:auto;
+}
+
+/* sidebar footer */
+.sidebar-footer{
+  padding:16px 20px;border-top:1px solid var(--border);
+}
+.sidebar-footer a{
+  display:block;font-size:10.5px;color:var(--text-dim);
+  text-decoration:none;margin-bottom:3px;
+  letter-spacing:0.02em;
+}
+.sidebar-footer a:hover{color:var(--w-cyan)}
+.sidebar-footer .sig{
+  font-family:'Cormorant Garamond',serif;font-style:italic;
+  font-size:11px;color:var(--gold-dim);margin-top:8px;
+}
+
+/* === MAIN CONTENT === */
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+
+/* === TOP HEADER === */
+.topbar{
+  padding:24px 40px 20px;
+  border-bottom:1px solid var(--border);
+  background:rgba(10,22,40,0.6);
+  backdrop-filter:blur(8px);
+  position:sticky;top:0;z-index:10;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-left .page-title{
+  font-family:'Cormorant Garamond',serif;
+  font-size:15px;font-weight:500;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--w-mist);
+}
+.pulse-dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--w-cyan);display:inline-block;
+  margin-right:8px;
+  animation:pulse 2s ease-in-out infinite;
+}
+@keyframes pulse{
+  0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(43,181,200,0.4)}
+  50%{opacity:0.6;box-shadow:0 0 0 5px rgba(43,181,200,0)}
+}
+.copy-readme-btn{
+  padding:7px 16px;border-radius:6px;border:1px solid var(--border-bright);
+  background:rgba(43,181,200,0.08);color:var(--w-cyan);
+  font-family:'Be Vietnam Pro',sans-serif;font-size:12px;
+  cursor:pointer;transition:all 0.2s;
+}
+.copy-readme-btn:hover{background:rgba(43,181,200,0.18);border-color:var(--w-cyan)}
+.copy-readme-btn.copied{color:var(--gold);border-color:var(--gold)}
+
+/* === BODY PANELS === */
+.panels{display:flex;flex:1;min-height:0;overflow:hidden}
+
+/* === PROFILE PANEL === */
+.profile-panel{
+  width:320px;flex-shrink:0;
+  border-right:1px solid var(--border);
+  overflow-y:auto;
+  background:rgba(13,34,64,0.4);
+}
+.profile-panel::-webkit-scrollbar{width:3px}
+.profile-panel::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+
+.panel-header{
+  padding:20px 20px 14px;
+  border-bottom:1px solid var(--border);
+  position:sticky;top:0;
+  background:rgba(13,34,64,0.95);
+  z-index:2;
+  backdrop-filter:blur(8px);
+}
+.panel-header .ph-step{
+  font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--gold);letter-spacing:0.1em;margin-bottom:4px;
+}
+.panel-header .ph-title{
+  font-size:13px;font-weight:600;color:var(--white);
+}
+.panel-header .ph-sub{
+  font-size:11px;color:var(--text-dim);margin-top:3px;
+}
+
+.form-body{padding:16px 20px}
+
+.field-group{margin-bottom:14px}
+.field-label{
+  font-size:10.5px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--text-dim);margin-bottom:5px;display:flex;align-items:center;gap:6px;
+}
+.field-label .fl-key{
+  font-family:'DM Mono',monospace;
+  color:var(--gold);font-size:9.5px;font-style:normal;
+  background:rgba(201,168,76,0.1);padding:1px 5px;border-radius:3px;
+}
+.field-input{
+  width:100%;
+  background:rgba(43,181,200,0.05);
+  border:1px solid var(--border);
+  border-radius:7px;
+  padding:9px 12px;
+  font-family:'Be Vietnam Pro',sans-serif;
+  font-size:12.5px;color:var(--text);
+  outline:none;resize:vertical;
+  transition:border-color 0.2s,background 0.2s;
+  min-height:38px;
+}
+.field-input::placeholder{color:rgba(122,171,184,0.4);font-style:italic}
+.field-input:focus{
+  border-color:var(--w-cyan);
+  background:rgba(43,181,200,0.09);
+}
+textarea.field-input{min-height:72px;line-height:1.5}
+
+/* README preview */
+.readme-section{
+  margin:0 20px 20px;
+  border:1px solid var(--border-bright);
+  border-radius:10px;overflow:hidden;
+}
+.readme-header{
+  padding:10px 14px;
+  background:rgba(43,181,200,0.08);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.readme-label{
+  font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--w-cyan);letter-spacing:0.1em;
+}
+.readme-body{
+  padding:14px;
+  font-family:'DM Mono',monospace;font-size:10.5px;
+  line-height:1.7;color:var(--text-dim);
+  max-height:260px;overflow-y:auto;
+}
+.readme-body::-webkit-scrollbar{width:2px}
+.readme-body::-webkit-scrollbar-thumb{background:var(--border-bright)}
+.rm-h{color:var(--gold)}
+.rm-k{color:var(--w-mist)}
+.rm-v{color:var(--w-cyan)}
+.rm-n{color:rgba(255,180,100,0.85)}
+
+/* === PROMPTS PANEL === */
+.prompts-panel{
+  flex:1;overflow-y:auto;
+  padding:24px 32px;
+  min-width:0;
+}
+.prompts-panel::-webkit-scrollbar{width:4px}
+.prompts-panel::-webkit-scrollbar-thumb{background:var(--border-bright);border-radius:2px}
+
+/* prompt card */
+.prompt-card{
+  border:1px solid var(--border);
+  border-radius:12px;
+  margin-bottom:16px;
+  overflow:hidden;
+  transition:border-color 0.2s;
+  background:rgba(13,34,64,0.35);
+}
+.prompt-card:hover{border-color:var(--border-bright)}
+
+.card-header{
+  padding:14px 18px;
+  display:flex;align-items:center;gap:12px;
+  cursor:pointer;
+  user-select:none;
+}
+.card-header:hover{background:rgba(43,181,200,0.04)}
+
+.card-num{
+  font-family:'DM Mono',monospace;
+  font-size:11px;color:var(--gold);
+  opacity:0.7;flex-shrink:0;
+  background:rgba(201,168,76,0.08);
+  padding:3px 7px;border-radius:4px;
+}
+.card-title{
+  flex:1;font-size:13.5px;font-weight:500;
+  color:var(--white);
+}
+.card-sub{font-size:11px;color:var(--text-dim)}
+.card-cat{
+  padding:3px 9px;border-radius:12px;font-size:10px;
+  font-weight:500;flex-shrink:0;
+}
+.card-chevron{
+  color:var(--text-dim);font-size:14px;
+  transition:transform 0.25s;flex-shrink:0;
+}
+.prompt-card.open .card-chevron{transform:rotate(180deg)}
+
+.card-body{
+  display:none;border-top:1px solid var(--border);
+  padding:20px;
+}
+.prompt-card.open .card-body{display:block}
+
+/* meta badges */
+.card-meta{
+  display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px;
+}
+.meta-badge{
+  font-size:10.5px;padding:4px 10px;border-radius:5px;
+  background:rgba(43,181,200,0.07);border:1px solid var(--border);
+  color:var(--text-dim);
+}
+.meta-badge strong{color:var(--text);font-weight:500}
+
+/* prompt box */
+.prompt-box{
+  background:rgba(10,22,40,0.7);
+  border:1px solid var(--border-bright);
+  border-radius:10px;overflow:hidden;
+  margin-bottom:14px;
+}
+.pb-header{
+  padding:10px 16px;
+  background:rgba(43,181,200,0.07);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.pb-label{
+  font-family:'DM Mono',monospace;font-size:10px;
+  color:var(--w-cyan);letter-spacing:0.08em;
+}
+.copy-btn{
+  padding:4px 12px;border-radius:5px;
+  border:1px solid var(--border-bright);
+  background:transparent;
+  color:var(--text-dim);font-size:10.5px;
+  font-family:'Be Vietnam Pro',sans-serif;
+  cursor:pointer;transition:all 0.2s;
+}
+.copy-btn:hover{background:rgba(43,181,200,0.12);color:var(--w-cyan);border-color:var(--w-cyan)}
+.copy-btn.copied{color:var(--gold);border-color:var(--gold)}
+
+.pb-body{
+  padding:16px;
+  font-family:'DM Mono',monospace;font-size:11.5px;
+  line-height:1.75;
+  max-height:420px;overflow-y:auto;
+  white-space:pre-wrap;word-break:break-word;
+}
+.pb-body::-webkit-scrollbar{width:2px}
+.pb-body::-webkit-scrollbar-thumb{background:var(--border-bright)}
+
+/* prompt text color coding */
+.pm-h{color:var(--gold);font-weight:500}
+.pm-p{color:rgba(100,220,200,0.85)}
+.pm-f{color:rgba(255,220,100,0.9);background:rgba(201,168,76,0.08);padding:0 2px;border-radius:2px}
+.pm-n{color:rgba(255,160,100,0.85)}
+.pm-k{color:var(--w-mist)}
+.pm-v{color:var(--w-cyan)}
+.pm-plain{color:var(--text-dim)}
+
+/* tips */
+.tips-box{
+  margin-top:12px;
+  padding:12px 14px;
+  background:rgba(201,168,76,0.05);
+  border:1px solid rgba(201,168,76,0.15);
+  border-radius:8px;
+}
+.tips-label{
+  font-size:10px;letter-spacing:0.12em;text-transform:uppercase;
+  color:var(--gold);margin-bottom:6px;
+}
+.tips-text{font-size:11.5px;color:var(--text-dim);line-height:1.6;white-space:pre-line}
+
+/* === RESPONSIVE === */
+@media(max-width:1100px){
+  .sidebar{width:240px}
+  .profile-panel{width:280px}
+}
+@media(max-width:860px){
+  .panels{flex-direction:column}
+  .profile-panel{width:100%;height:auto;border-right:none;border-bottom:1px solid var(--border)}
+  .sidebar{width:220px}
+}
+@media(max-width:640px){
+  .app{flex-direction:column}
+  .sidebar{width:100%;height:auto;position:relative}
+  .topbar{padding:16px 20px}
+  .prompts-panel{padding:16px 20px}
+}
+
+/* copy toast */
+#toast{
+  position:fixed;bottom:30px;right:30px;
+  background:rgba(43,181,200,0.15);
+  border:1px solid var(--w-cyan);
+  color:var(--w-cyan);
+  padding:10px 18px;border-radius:8px;
+  font-size:12px;font-family:'Be Vietnam Pro',sans-serif;
+  opacity:0;transition:opacity 0.3s;
+  backdrop-filter:blur(10px);
+  pointer-events:none;z-index:999;
+}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="toast">✓ Đã copy vào clipboard</div>
+
+<div class="app">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand">PeopleOS</div>
+    <div class="title">AI Prompt HR<br>F&amp;B Chuỗi</div>
+    <div class="sub">15 chức năng · Thực chiến</div>
+  </div>
+
+  <div class="filter-tabs">
+    <div class="label">Lọc theo nhóm</div>
+    <button class="tab-btn active" data-cat="all" onclick="filterCat('all',this)">
+      <span class="tab-dot" style="background:var(--w-cyan)"></span>
+      Tất cả (15)
+    </button>
+    <button class="tab-btn" data-cat="rec" onclick="filterCat('rec',this)">
+      <span class="tab-dot" style="background:var(--rec)"></span>
+      Tuyển dụng
+    </button>
+    <button class="tab-btn" data-cat="dev" onclick="filterCat('dev',this)">
+      <span class="tab-dot" style="background:var(--dev)"></span>
+      Phát triển
+    </button>
+    <button class="tab-btn" data-cat="perf" onclick="filterCat('perf',this)">
+      <span class="tab-dot" style="background:var(--perf)"></span>
+      Hiệu suất
+    </button>
+    <button class="tab-btn" data-cat="str" onclick="filterCat('str',this)">
+      <span class="tab-dot" style="background:var(--str)"></span>
+      Chiến lược
+    </button>
+    <button class="tab-btn" data-cat="cul" onclick="filterCat('cul',this)">
+      <span class="tab-dot" style="background:var(--cul)"></span>
+      Văn hóa
+    </button>
+  </div>
+
+  <nav class="prompt-nav" id="promptNav"></nav>
+
+  <div style="position:relative">
+    <div class="watermark">水</div>
+  </div>
+
+  <div class="sidebar-footer">
+    <div class="sig">Tạ Thị Thu Hiền · CHCO</div>
+    <a href="https://linkedin.com/in/tathithuhienvn" target="_blank">linkedin.com/in/tathithuhienvn</a>
+    <a href="https://peopleos-cowork.vercel.app" target="_blank">peopleos-cowork.vercel.app</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-left">
+      <span class="pulse-dot"></span>
+      <span class="page-title">AI-powered. Human-centered. Always.</span>
+    </div>
+    <button class="copy-readme-btn" id="copyReadmeBtn" onclick="copyReadme()">
+      Copy README System Prompt
+    </button>
+  </div>
+
+  <div class="panels">
+    <!-- PROFILE PANEL -->
+    <div class="profile-panel">
+      <div class="panel-header">
+        <div class="ph-step">BƯỚC 1</div>
+        <div class="ph-title">Company Profile</div>
+        <div class="ph-sub">Điền một lần · tất cả prompt tự cập nhật</div>
+      </div>
+
+      <div class="form-body">
+        <div class="field-group">
+          <label class="field-label">
+            <span class="fl-key">COMPANY_NAME</span> Tên công ty / chuỗi
+          </label>
+          <input class="field-input" id="f_name" type="text"
+            placeholder="vd: Golden Gate Group" oninput="live()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">
+            <span class="fl-key">LOCATIONS</span> Số cửa hàng / địa điểm
+          </label>
+          <input class="field-input" id="f_loc" type="text"
+            placeholder="vd: 600+ nhà hàng toàn quốc" oninput="live()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">
+            <span class="fl-key">HEADCOUNT</span> Quy mô nhân sự
+          </label>
+          <input class="field-input" id="f_hc" type="text"
+            placeholder="vd: 20.000+ nhân sự" oninput="live()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">
+            <span class="fl-key">WORKFORCE_PROFILE</span> Đặc điểm lao động
+          </label>
+          <input class="field-input" id="f_wf" type="text"
+            placeholder="vd: 81% Gen Z, làm ca 3 ca, đa địa điểm" oninput="live()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">
+            <span class="fl-key">CORE_VALUES</span> Giá trị cốt lõi
+          </label>
+          <input class="field-input" id="f_cu" type="text"
+            placeholder="vd: Integrity · Tận tâm · Tư duy phát triển" oninput="live()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">
+            <span class="fl-key">HR_SYSTEMS</span> Hệ thống HR / công nghệ
+          </label>
+          <input class="field-input" id="f_sys" type="text"
+            placeholder="vd: G-Stars, G-Smart, app chấm công nội bộ" oninput="live()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">
+            <span class="fl-key">TURNOVER_RATE</span> Tỷ lệ turnover
+          </label>
+          <input class="field-input" id="f_tv" type="text"
+            placeholder="vd: 42%/năm (toàn hệ thống)" oninput="live()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">
+            <span class="fl-key">LABOR_COST_PCT</span> Chi phí lao động
+          </label>
+          <input class="field-input" id="f_lc" type="text"
+            placeholder="vd: 28% doanh thu / 45 tỷ/tháng" oninput="live()">
+        </div>
+        <div class="field-group">
+          <label class="field-label">
+            <span class="fl-key">HR_CHALLENGES</span> Thách thức ưu tiên
+          </label>
+          <textarea class="field-input" id="f_ch"
+            placeholder="1) Tuyển dụng frontline chậm&#10;2) Turnover cao tháng 1-3&#10;3) Chưa có hệ thống đo hiệu suất"
+            oninput="live()"></textarea>
+        </div>
+      </div>
+
+      <!-- README preview -->
+      <div class="readme-section">
+        <div class="readme-header">
+          <span class="readme-label">BƯỚC 2 · README SYSTEM PROMPT</span>
+        </div>
+        <div class="readme-body" id="readmePreview"></div>
+      </div>
+    </div>
+
+    <!-- PROMPTS PANEL -->
+    <div class="prompts-panel" id="promptsPanel">
+      <div style="text-align:center;padding:60px 20px;color:var(--text-dim)">
+        <div style="font-family:Cormorant Garamond,serif;font-size:36px;opacity:0.2;margin-bottom:12px">水</div>
+        <div style="font-size:12px">Đang tải prompt...</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<script>
+const PROMPTS = [{"id": "01", "title": "Tuyển dụng & Sàng lọc ứng viên", "subtitle": "Talent Acquisition", "when": "Phân tích CV hàng loạt, viết JD chuẩn, xây câu hỏi phỏng vấn theo năng lực, đánh giá văn hóa-fit", "for": "Recruiter, HR Manager, Hiring Manager chuỗi F&B/bán lẻ", "cat": "rec", "vars": ["name", "loc", "hc", "wf", "cu", "sys", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nVăn hóa / giá trị:    {CORE_VALUES}\nHệ thống HR:          {HR_SYSTEMS}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[TÊN VỊ TRÍ CỤ THỂ]:\n[CẤP BẬC — frontline / leader / manager / corporate]:\n[MÔ TẢ CÔNG VIỆC NGẮN GỌN]:\n[KỸ NĂNG BẮT BUỘC vs. ƯU TIÊN]:\n[LÝ DO MỞ VỊ TRÍ — mở rộng / thay thế / cơ cấu lại]:", "steps": "Thực hiện tuần tự 4 bước:\n\nBƯỚC 1 — Viết JD chuẩn\n   Tóm tắt 3 câu hấp dẫn Gen Z · Trách nhiệm KPI/output-based\n   Must-have vs. nice-to-have · EVP cụ thể (tại sao nên vào đây)\n\nBƯỚC 2 — Scorecard tuyển dụng\n   6-8 tiêu chí năng lực + trọng số % + mô tả hành vi 3 mức\n   Câu hỏi STAR tương ứng mỗi tiêu chí\n\nBƯỚC 3 — Bộ 15 câu hỏi phỏng vấn\n   5 kỹ thuật · 5 hành vi · 3 tình huống F&B · 2 văn hóa-fit\n   Mỗi câu: mục đích đánh giá + dấu hiệu 'red flag'\n\nBƯỚC 4 — Dự báo rủi ro\n   3 rủi ro tuyển dụng phổ biến nhất với vị trí này + biện pháp giảm thiểu\n\nTrình bày tiếng Việt · có bảng khi phù hợp · giọng thực chiến.", "tip": "Điền càng chi tiết về văn hóa → câu hỏi cultural-fit sẽ sắc nét hơn\nVới vị trí frontline, thêm mô tả 'ngày làm việc điển hình' để AI viết JD sát thực tế\nChạy riêng cho từng vị trí khác nhau — không dùng 1 JD cho mọi vị trí"}, {"id": "02", "title": "Thiết kế Onboarding & Hội nhập", "subtitle": "Onboarding Experience", "when": "Lộ trình hội nhập 30-60-90 ngày, chương trình định hướng, buddy program, đo lường hiệu quả", "for": "HR BP, L&D Manager, Store Manager chuỗi F&B/retail", "cat": "dev", "vars": ["name", "loc", "hc", "wf", "cu", "sys", "tv", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nVăn hóa / giá trị:    {CORE_VALUES}\nHệ thống HR:          {HR_SYSTEMS}\nTỷ lệ turnover:       {TURNOVER_RATE}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[VỊ TRÍ / NHÓM VỊ TRÍ CẦN THIẾT KẾ ONBOARDING]:\n[ĐẶC ĐIỂM NHÂN VIÊN MỚI: tuổi, trình độ, kinh nghiệm trước]:\n[ĐỊA ĐIỂM: tập trung hay phân tán nhiều cửa hàng]:\n[SỐ NHÂN VIÊN MỚI TRUNG BÌNH/THÁNG]:\n[THÁCH THỨC ONBOARDING HIỆN TẠI CỤ THỂ]:\n[CƠ SỞ HẠ TẦNG ĐANG CÓ: LMS, app, v.v.]:", "steps": "Thiết kế chương trình onboarding 5 module:\n\nMODULE 1 — Pre-boarding (trước ngày đầu tiên)\n   Checklist HR + manager + IT · Welcome package · Chuẩn bị không gian\n\nMODULE 2 — Tuần đầu tiên (Day 1–5)\n   Lịch chi tiết từng ngày + mục tiêu · Orientation văn hóa/cơ cấu/ATVSLĐ\n   Danh sách người cần gặp · Check-in cuối tuần 3 câu hỏi tâm lý\n\nMODULE 3 — Tháng đầu (30 ngày)\n   Mục tiêu học tập tuần 2-4 · Buddy Program (tiêu chí, nhiệm vụ, theo dõi)\n   5 milestone với cách đo lường cụ thể\n\nMODULE 4 — Giai đoạn 31-90 ngày\n   IDP mẫu · Lịch 1-on-1 + bộ câu hỏi\n   Tiêu chí đánh giá kết thúc thử việc 4 trục\n\nMODULE 5 — Đo lường hiệu quả onboarding\n   3 KPI chất lượng · Khảo sát 10 câu sau 30 và 90 ngày · Dashboard HR", "tip": "Dán thêm văn bản mô tả văn hóa công ty → AI cá nhân hóa nội dung orientation\nNếu có LMS, yêu cầu AI map từng module vào format khóa học trực tuyến\nChạy riêng cho frontline vs. manager — trải nghiệm hội nhập khác nhau rõ rệt"}, {"id": "03", "title": "Thiết kế Training & Phát triển năng lực", "subtitle": "Learning & Development", "when": "Phân tích nhu cầu đào tạo (TNA), thiết kế chương trình, xây microlearning, đo ROI đào tạo", "for": "L&D Manager, Training Specialist, Store/Area Manager chuỗi F&B", "cat": "dev", "vars": ["name", "loc", "hc", "wf", "sys", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nHệ thống HR:          {HR_SYSTEMS}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[CHỈ SỐ ĐANG THẤP — vd: điểm hài lòng KH, tỷ lệ upsell, tốc độ phục vụ]:\n[NĂNG LỰC / HÀNH VI CỤ THỂ CẦN THAY ĐỔI]:\n[ĐỐI TƯỢNG: vị trí, số lượng, địa bàn]:\n[NGÂN SÁCH & TIMELINE]:\n[GIẢI PHÁP ĐÃ THỬ TRƯỚC ĐÓ VÀ KẾT QUẢ]:", "steps": "Thiết kế theo ADDIE thực chiến:\n\nPHẦN 1 — Phân tích nhu cầu (Analysis)\n   10 câu TNA phỏng vấn quản lý + nhân viên\n   Gap map: hiện tại vs. cần đạt\n   Phân loại nguyên nhân: kiến thức / kỹ năng / thái độ / công cụ\n\nPHẦN 2 — Thiết kế chương trình (Design)\n   Cấu trúc module + mục tiêu SMART + phương pháp phù hợp\n   Learning pathway: frontline → thành thạo → trainer\n\nPHẦN 3 — Nội dung mẫu (Development)\n   Outline module quan trọng nhất (objectives + key points + bài tập + case study + 5 câu kiểm tra)\n   3 kịch bản roleplay tình huống thực tế F&B\n\nPHẦN 4 — Đo lường ROI (Evaluation)\n   Khung Kirkpatrick 4 cấp độ\n   3 KPI kinh doanh có thể đo sau đào tạo\n   Mẫu báo cáo tháng 1 trang cho ban lãnh đạo", "tip": "Paste dữ liệu hiệu suất thực (NPS, tỷ lệ lỗi) để AI phân tích gap chính xác hơn\nYêu cầu AI viết thêm script video microlearning < 3 phút cho mobile-first\nDùng riêng cho kỹ năng mềm vs. kỹ năng vận hành — approach khác nhau"}, {"id": "04", "title": "Quản lý Hiệu suất & KPI", "subtitle": "Performance Management", "when": "Xây KPI framework 4 trục, thiết kế quy trình đánh giá, calibration session, PIP 90 ngày", "for": "HR BP, Performance Manager, Area Manager, CHRO chuỗi F&B", "cat": "perf", "vars": ["name", "loc", "hc", "wf", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[HỆ THỐNG ĐANG DÙNG — MBO / OKR / KPI thuần / Rating scale]:\n[TẦN SUẤT ĐÁNH GIÁ — năm / 6 tháng / quý]:\n[VẤN ĐỀ VỚI HỆ THỐNG HIỆN TẠI]:\n[VỊ TRÍ / CẤP BẬC CẦN THIẾT KẾ FRAMEWORK]:\n[TOP 3 CHỈ SỐ KINH DOANH QUAN TRỌNG NHẤT VỚI VỊ TRÍ NÀY]:\n[CHU KỲ KINH DOANH ĐẶC THÙ — mùa cao điểm, sự kiện]:", "steps": "PHẦN 1 — KPI Framework 4 trục\n   Financial: doanh thu, RevPAMH hoặc tương đương\n   Customer: NPS, complaint rate, upsell rate\n   Operations: tốc độ phục vụ, tỷ lệ lỗi, tuân thủ SOP\n   People: engagement, training completion, internal promotion rate\n   Mỗi KPI: định nghĩa · nguồn · tần suất · target/threshold/stretch · trọng số\n\nPHẦN 2 — Quy trình đánh giá\n   5 bước từ self-assessment đến calibration · timeline · người tham gia\n   Câu hỏi self-assessment 8 câu\n   Agenda 1-on-1 45-60 phút (đồng thiết kế tương lai, không 'xét xử')\n\nPHẦN 3 — Calibration session\n   Chuẩn bị dữ liệu · Agenda 2 giờ · Quy tắc thảo luận tránh bias\n   Ma trận 9-box (Performance × Potential) + mô tả hành vi từng ô\n\nPHẦN 4 — PIP 90 ngày\n   Khi nào dùng / không dùng PIP\n   Mẫu: vấn đề cụ thể + mục tiêu đo được + hỗ trợ + check-in + tiêu chí thành công\n   Cách truyền đạt để nhân viên cảm thấy được hỗ trợ\n\nPHẦN 5 — Bias trong đánh giá\n   7 loại bias phổ biến + cách nhận diện + phòng ngừa trong F&B chuỗi", "tip": "Paste dữ liệu KPI thực của 2-3 vị trí tương tự để AI đề xuất benchmark cụ thể\nYêu cầu AI viết 'Conversation Guide' — script cho quản lý khi feedback tiêu cực\nChạy riêng cho từng cấp: frontline, team leader, area manager — KPI khác nhau rõ rệt"}, {"id": "05", "title": "Workforce Planning & Tối ưu nhân lực", "subtitle": "Workforce Planning / RevPAMH", "when": "Lập kế hoạch nhân sự theo mùa/ca, tối ưu chi phí lao động, dự báo tuyển dụng, phân tích RevPAMH", "for": "CHCO, HR Director, Operations Manager, Finance-HR Hybrid chuỗi F&B", "cat": "str", "vars": ["name", "loc", "hc", "wf", "lc", "sys", "tv", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nChi phí lao động:     {LABOR_COST_PCT}\nHệ thống HR:          {HR_SYSTEMS}\nTỷ lệ turnover:       {TURNOVER_RATE}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[DOANH THU TRUNG BÌNH / CỬA HÀNG / THÁNG]:\n[CƠ CẤU NHÂN SỰ ĐIỂN HÌNH 1 CỬA HÀNG: số lượng, ca, vị trí]:\n[THỜI ĐIỂM CAO ĐIỂM / THẤP ĐIỂM TRONG NĂM]:\n[SỐ GIỜ LÀM THÊM TRUNG BÌNH / THÁNG TOÀN HỆ THỐNG]:\n[TỶ LỆ VẮNG MẶT — absenteeism rate]:", "steps": "PHẦN 1 — Chẩn đoán hiệu suất nhân lực\n   Hướng dẫn tính RevPAMH: công thức + nguồn dữ liệu + benchmark\n   Dashboard 5 chỉ số nhân lực theo dõi hàng tuần\n   3 dấu hiệu 'cảnh báo đỏ' nhân lực không hiệu quả\n\nPHẦN 2 — Demand forecasting\n   Mô hình dự báo theo ca / ngày / mùa vụ\n   Công thức adequate staffing level theo doanh thu mục tiêu\n   Staffing Matrix cho 1 cửa hàng điển hình (nhân lên toàn chuỗi được)\n\nPHẦN 3 — Tối ưu lịch làm việc\n   5 nguyên tắc xây ca tránh over/under-staff\n   Quy trình làm lịch ca hàng tuần chuẩn\n   Vòng lặp cải tiến liên tục từ dữ liệu lịch sử\n\nPHẦN 4 — Kế hoạch nhân lực 12 tháng\n   Template headcount theo quý · Dự báo tuyển dụng theo mùa\n   Ngân sách lao động · Kế hoạch dự phòng turnover tăng đột biến\n   Kịch bản: turnover +10%? Mở thêm 5 cửa hàng?\n\nPHẦN 5 — ROI Workforce Optimization\n   Tiết kiệm tiềm năng khi cải thiện scheduling 15%\n   Business case cho AI scheduling tool gửi ban lãnh đạo", "tip": "Paste dữ liệu doanh thu + giờ công thực tế để AI tính RevPAMH cụ thể thay vì lý thuyết\nYêu cầu AI xuất Staffing Matrix dạng bảng Excel-ready để dùng ngay\nKết hợp với Prompt #01 và #07 để tổng hợp kế hoạch nhân sự toàn diện"}, {"id": "06", "title": "Đo lường & Nâng cao gắn kết nhân viên", "subtitle": "Employee Engagement", "when": "Thiết kế Pulse Survey, phân tích kết quả, action plan, recognition program Gen Z", "for": "HR BP, Culture Champion, People Team chuỗi bán lẻ F&B", "cat": "cul", "vars": ["name", "loc", "hc", "wf", "tv", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nTỷ lệ turnover:       {TURNOVER_RATE}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[ĐIỂM eNPS / % ENGAGED HIỆN TẠI nếu có]:\n[3 VẤN ĐỀ NHÂN VIÊN PHÀN NÀN NHIỀU NHẤT]:\n[KÊNH GIAO TIẾP NỘI BỘ ĐANG DÙNG]:\n[NGÂN SÁCH VÀ NGUỒN LỰC CHO ENGAGEMENT]:", "steps": "PHẦN 1 — Pulse Survey 20 câu (5 phút, mobile-friendly)\n   5 nhóm: công việc/vai trò · quản lý trực tiếp · môi trường · phát triển · công ty\n   Thang đo + cách tính + cách đảm bảo ẩn danh\n\nPHẦN 2 — Phân tích kết quả\n   Phân tầng theo cửa hàng/ca/thâm niên/vị trí\n   Tương quan engagement → hiệu suất kinh doanh\n   Top 5 driver of engagement trong F&B VN\n\nPHẦN 3 — Action Plan theo nhóm điểm\n   Disengaged <40 · Passive 40-70 · Engaged >70\n   Quick wins 30 ngày · Medium-term 3 tháng · Structural change 6-12 tháng\n\nPHẦN 4 — Recognition Program Gen Z\n   Không phải 'nhân viên tháng' truyền thống\n   Real-time recognition · Peer recognition · Public vs. private\n   5 ý tưởng non-monetary sáng tạo phù hợp ngành\n\nPHẦN 5 — Manager Toolkit\n   3 hành vi hàng ngày tạo engagement\n   5 câu hỏi 1-on-1 check-in cảm xúc nhân viên\n   Cách nhận biết nhân viên đang 'quietly quitting'", "tip": "Paste kết quả exit interview thực tế để AI phân tích root cause chính xác hơn\nYêu cầu AI viết communication template thông báo kết quả khảo sát đến nhân viên\nChạy riêng cho high-performer vs. general population — driver gắn kết khác nhau"}, {"id": "07", "title": "Thiết kế Lương thưởng & Phúc lợi", "subtitle": "Compensation & Benefits", "when": "Xây salary band, cấu trúc lương 3P, so sánh thị trường, thiết kế gói thưởng incentive", "for": "C&B Specialist, HR Director, CFO-CHRO partnership trong chuỗi bán lẻ", "cat": "str", "vars": ["name", "loc", "hc", "wf", "lc", "sys", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nĐịa bàn:              {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nChi phí lao động:     {LABOR_COST_PCT}\nHệ thống HR:          {HR_SYSTEMS}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[CẤU TRÚC LƯƠNG HIỆN TẠI: cơ bản / phụ cấp / biến động]:\n[THÁCH THỨC C&B ĐANG GẶP]:\n[NHÓM VỊ TRÍ CẦN XÂY SALARY BAND]:\n[SỐ CẤP BẬC TRONG MỖI NHÓM]:\n[ĐỊA BÀN SO SÁNH THỊ TRƯỜNG: HN / HCM / tỉnh / đa vùng]:", "steps": "PHẦN 1 — Phân tích thị trường\n   Benchmarking tự làm không cần mua survey đắt tiền\n   Ý nghĩa P25/P50/P75 · Nên chọn mức nào tùy chiến lược\n   Thành phần ngoài lương ứng viên F&B quan tâm nhất (2024-2025)\n\nPHẦN 2 — Salary Band\n   Job grading đơn giản cho SME F&B\n   Công thức band width: min / mid / max\n   Template 5 nhóm: Frontline · Shift Leader · Store Manager · Area Manager · Corporate\n\nPHẦN 3 — Cấu trúc lương 3P\n   Pay for Position / Pay for Person / Pay for Performance\n   Tỷ lệ phân bổ từng cấp · Cách tính P3 theo KPI\n   Ví dụ: Store Manager đạt 110% doanh thu target → lương biến động thế nào\n\nPHẦN 4 — Phúc lợi Gen Z\n   5 phúc lợi Gen Z F&B đánh giá cao nhất (không phải bảo hiểm nhân thọ)\n   Flexible benefit với ngân sách hạn chế\n   Meal allowance / uniform / transport đa địa điểm\n\nPHẦN 5 — Salary Review hàng năm\n   Quy trình: timeline · tiêu chí · ngân sách · phân bổ merit increase\n   Xử lý lương ngoài band (red circle / green circle)\n   Template đề xuất tăng lương cho quản lý trình HR/Ban lãnh đạo", "tip": "Paste dữ liệu lương thực tế của 5-10 vị trí để AI tính gap vs. market cụ thể\nYêu cầu AI viết script giải thích cấu trúc lương mới cho nhân viên bằng ngôn ngữ đơn giản\nKết hợp với Prompt #05 WFP để tính tổng quỹ lương theo headcount plan"}, {"id": "08", "title": "HR Business Partner — Tư vấn chiến lược", "subtitle": "Strategic HR Business Partnering", "when": "Chuẩn bị business review, phân tích people data, tư vấn lãnh đạo về quyết định nhân sự", "for": "HRBP Senior, HR Manager, CHRO muốn chuyển từ hành chính sang chiến lược", "cat": "str", "vars": ["name", "loc", "hc", "wf", "lc", "sys", "tv", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nChi phí lao động:     {LABOR_COST_PCT}\nHệ thống HR:          {HR_SYSTEMS}\nTỷ lệ turnover:       {TURNOVER_RATE}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[AI THAM DỰ BUỔI REVIEW]:\n[MỤC TIÊU KINH DOANH QUÝ/NĂM VÀ TIẾN ĐỘ]:\n[3 VẤN ĐỀ NHÂN SỰ NÓNG NHẤT THÁNG QUA]:\n[DATA NHÂN SỰ SẴN CÓ: turnover, headcount, time-to-fill, training hours, v.v.]:\n[QUYẾT ĐỊNH KINH DOANH QUAN TRỌNG CẦN INPUT HR THÁNG TỚI]:", "steps": "PHẦN 1 — People Dashboard 1 trang\n   6 chỉ số nhân sự + màu RAG (Red/Amber/Green)\n   Trending vs. tháng trước + cùng kỳ năm ngoái\n   'What this means for business' dưới mỗi chỉ số\n   → Lãnh đạo nhìn 30 giây phải hiểu tình hình\n\nPHẦN 2 — People → Business Impact\n   Với từng vấn đề nóng: tác động kinh tế ước tính + root cause\n   3 lựa chọn giải pháp + trade-off + khuyến nghị với lý do kinh doanh\n\nPHẦN 3 — HR Input cho quyết định kinh doanh\n   Rủi ro nhân lực · Yêu cầu năng lực + headcount\n   Timeline implementation thực tế · Điều kiện thành công từ góc People\n\nPHẦN 4 — Talent Risk Assessment\n   Top 5 critical role + mức rủi ro + succession coverage + retention risk\n   Mitigation plan cho 3 rủi ro cao nhất\n   Talent Review agenda cho buổi họp lãnh đạo quý\n\nPHẦN 5 — HR Roadmap quý tới\n   3 initiative ưu tiên: business case + ROI ước tính + resource + quick win 30 ngày\n   Format: 1-slide executive summary per initiative\n   Ngôn ngữ kinh doanh — KHÔNG dùng HR jargon với lãnh đạo không chuyên HR", "tip": "Paste số liệu tài chính thực (doanh thu, chi phí lao động %) để AI tính impact chính xác\nYêu cầu AI viết talking points — gạch đầu dòng bạn nói miệng trong phòng họp\nDùng prompt này mỗi tháng, chỉ thay '3 vấn đề nóng' để output luôn relevant"}, {"id": "09", "title": "Chiến lược giữ chân nhân tài", "subtitle": "Talent Retention", "when": "Phân tích nguy cơ nghỉ việc, stay interview, flight risk score, career path rõ ràng", "for": "HRBP, HR Manager, Senior Store Manager chuỗi F&B có turnover cao", "cat": "cul", "vars": ["name", "loc", "hc", "wf", "tv", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nTỷ lệ turnover:       {TURNOVER_RATE}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[TỶ LỆ TURNOVER THEO TỪNG NHÓM nếu có]:\n[THÁNG THỨ MẤY NHÂN VIÊN THƯỜNG NGHỈ NHIỀU NHẤT]:\n[LÝ DO NGHỈ VIỆC PHỔ BIẾN NHẤT từ exit interview]:\n[NHÓM NHÂN VIÊN MUỐN GIỮ NHẤT VÀ TẠI SAO]:\n[CHI PHÍ TRUNG BÌNH THAY THẾ 1 NHÂN VIÊN nếu ước tính được]:", "steps": "PHẦN 1 — Phân tích nguyên nhân turnover\n   Exit Interview: 10 câu để nhân viên nói thật · Ai thực hiện · Cách ghi chép\n   Phân loại: Pull vs. Push · Preventable vs. Non-preventable\n   Công thức 'true cost of turnover' đơn giản hóa\n\nPHẦN 2 — Flight Risk Prediction\n   8 dấu hiệu hành vi cho thấy nhân viên sắp nghỉ (đặc thù F&B)\n   Hướng dẫn quản lý nhận diện và ghi chép dấu hiệu này\n   Stay Conversation Guide: khi nào nên chủ động nói · Nói gì · Đề xuất gì\n\nPHẦN 3 — Stay Interview Framework\n   Khác exit interview thế nào và tại sao hiệu quả hơn\n   10 câu hỏi stay interview thực sự (không phải 'bạn có vui không?')\n   Follow-up sau stay interview · Lịch chạy: ai, tần suất, format\n\nPHẦN 4 — Career Pathing\n   Career ladder rõ ràng cho 3 nhóm vị trí: frontline → store manager trong 3-5 năm\n   Tiêu chí promotion cụ thể (không mơ hồ)\n   Cách communicate để Gen Z thấy 'tương lai ở đây'\n\nPHẦN 5 — Retention Program thiết kế\n   Top 5 retention lever hiệu quả nhất trong F&B VN\n   'Milestone Moments': ngày 30 / 90 / 180 / 365 của nhân viên — làm gì?\n   Chương trình giữ high-performer khác gì chương trình general retention", "tip": "Paste raw data exit interview thực tế (ẩn danh) để AI phân tích pattern thay vì dự đoán chung\nYêu cầu AI viết stay conversation script bằng tiếng Việt, giọng thân mật phù hợp văn hóa\nKết hợp với Prompt #06 Engagement để xây hệ thống retention toàn diện"}, {"id": "10", "title": "Xây dựng Employer Brand & EVP", "subtitle": "Employer Branding", "when": "Thiết kế EVP, content strategy tuyển dụng, candidate experience, quản lý reputation", "for": "HR Marketing, Talent Acquisition Lead, CHRO muốn build employer brand bài bản", "cat": "rec", "vars": ["name", "loc", "hc", "wf", "cu", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nVăn hóa / giá trị:    {CORE_VALUES}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[EVP HIỆN TẠI nếu có · Hoặc điểm khác biệt bạn nghĩ đến]:\n[NHÓM ỨNG VIÊN MỤC TIÊU CHÍNH]:\n[KÊNH TUYỂN DỤNG ĐANG DÙNG VÀ HIỆU QUẢ TỪNG KÊNH]:\n[REPUTATION HIỆN TẠI: Glassdoor score, feedback ứng viên, điểm bị phê bình]:\n[NGÂN SÁCH VÀ NHÂN LỰC CHO EMPLOYER BRANDING]:", "steps": "PHẦN 1 — EVP (Employee Value Proposition)\n   Workshop EVP nội bộ: ai tham gia · câu hỏi · cách tổng hợp\n   3 phiên bản EVP statement cho 3 nhóm ứng viên\n   5 câu kiểm tra EVP có thật và chứng minh được bằng bằng chứng\n\nPHẦN 2 — Content Strategy tuyển dụng\n   Content Calendar 30 ngày TikTok/LinkedIn/Facebook\n   (BTS · nhân viên spotlight · career tip · day-in-life · culture moment)\n   5 headline mẫu cuốn hút Gen Z (không phải 'Tuyển gấp!')\n   Script video 60-90s 'Một ngày làm việc tại [tên chuỗi]'\n\nPHẦN 3 — Candidate Experience\n   Candidate Journey Map: từ nhìn thấy tin đến nhận offer\n   Candidate Communication Playbook: email/tin nhắn tự động mỗi giai đoạn\n   Thu thập + phản hồi candidate feedback để cải thiện liên tục\n\nPHẦN 4 — Quản lý Reputation\n   Xử lý review tiêu cực trên Glassdoor / mạng xã hội\n   Cách khuyến khích nhân viên hài lòng để lại review thật\n   Quy trình theo dõi employer brand health hàng tháng\n\nPHẦN 5 — Đo lường\n   5 KPI employer branding (ngoài số lượng CV)\n   Tính Cost Per Quality Hire · Cải thiện theo thời gian\n   Dashboard employer brand tháng gửi CEO", "tip": "Paste 5 review Glassdoor/workplace thực tế để AI đề xuất counter-narrative cụ thể\nYêu cầu AI viết persona chi tiết cho 2-3 nhóm ứng viên mục tiêu\nKết hợp với Prompt #01 Tuyển dụng để đồng bộ JD với EVP đã xây"}, {"id": "11", "title": "HR Analytics & Báo cáo People Data", "subtitle": "HR Analytics / People Intelligence", "when": "Xây hệ thống KPI nhân sự, phân tích turnover/engagement, predictive analytics, báo cáo lãnh đạo", "for": "HR Analyst, HRBP data-savvy, CHRO muốn data-driven HR", "cat": "str", "vars": ["name", "loc", "hc", "sys", "tv", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nHệ thống HR/data:     {HR_SYSTEMS}\nTỷ lệ turnover:       {TURNOVER_RATE}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[DỮ LIỆU ĐANG CÓ VÀ DỮ LIỆU ĐANG THIẾU]:\n[NĂNG LỰC PHÂN TÍCH TEAM HR: Excel cơ bản / nâng cao / Power BI / Python]:\n[QUYẾT ĐỊNH NÀO MUỐN ĐƯA RA NHƯNG THIẾU DỮ LIỆU ĐỂ TỰ TIN]:", "steps": "PHẦN 1 — Data Foundation\n   HR Data Dictionary: 20 chỉ số (định nghĩa chuẩn · nguồn · tần suất · người chịu trách nhiệm)\n   Audit data quality: 10 câu hỏi\n   Roadmap data infrastructure 6 tháng cho SME F&B (không cần BI tool đắt tiền)\n\nPHẦN 2 — Descriptive Analytics\n   HR Dashboard hàng tháng trên Excel/Google Sheets: layout + công thức + 6 chart\n   Cohort turnover analysis: vào tháng nào/nguồn nào/vị trí nào nghỉ nhiều trong 90 ngày đầu\n   Báo cáo nhân sự hàng tuần cho Operations (ngôn ngữ khác HR)\n\nPHẦN 3 — Diagnostic Analytics\n   Tương quan engagement score → doanh thu (không cần biết thống kê)\n   Case study: 'Tại sao cửa hàng X turnover cao hơn Y dù lương tương đương?'\n\nPHẦN 4 — Predictive Analytics\n   Flight Risk Score bằng Excel: 5-7 biến + ngưỡng hành động\n   Dự báo nhu cầu tuyển dụng 3 tháng tới\n   Cách trình bày predictive model cho lãnh đạo không có background data\n\nPHẦN 5 — Data Storytelling\n   Cấu trúc 'People Data Story' thuyết phục lãnh đạo\n   5 nguyên tắc visualization cho người không chuyên dữ liệu\n   Template 5 slides People Analytics cho board meeting", "tip": "Paste sample dataset (ẩn danh) để AI viết công thức Excel/Google Sheets cụ thể\nYêu cầu AI viết Python script nếu team có người biết code — tự động hóa báo cáo tuần\nDùng output Phần 5 làm template cho Monthly People Review với CEO"}, {"id": "12", "title": "Quản lý thay đổi & Triển khai chính sách mới", "subtitle": "Change Management", "when": "Triển khai hệ thống mới, thay đổi chính sách, tái cơ cấu, thay đổi văn hóa tổ chức", "for": "CHRO, HR BP, Project Manager triển khai HR transformation trong chuỗi F&B", "cat": "str", "vars": ["name", "loc", "hc", "wf", "sys", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nHệ thống HR:          {HR_SYSTEMS}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[MÔ TẢ THAY ĐỔI: là gì · tại sao · quy mô ảnh hưởng]:\n[TIMELINE YÊU CẦU TỪ LEADERSHIP]:\n[AI BỊ ẢNH HƯỞNG VÀ MỨC ĐỘ]:\n[AI LÀ CHAMPION · AI CÓ THỂ KHÁNG CỰ]:\n[BÀI HỌC TỪ LẦN THAY ĐỔI TRƯỚC ĐÂY]:\n[NGUỒN LỰC CÓ THỂ HUY ĐỘNG]:", "steps": "Thiết kế Change Management Plan theo mô hình ADKAR:\n\nPHẦN 1 — Change Readiness Assessment\n   15 câu khảo sát sẵn sàng thay đổi\n   Stakeholder Map: supporter / neutral / resistor × mức ảnh hưởng\n   5 nguy cơ thất bại lớn nhất + biện pháp phòng ngừa\n\nPHẦN 2 — Communication Plan\n   Communication Cascade: ai nói với ai · thứ tự · timeline\n   5 thông điệp chủ chốt theo WIIFM cho từng nhóm\n   Template email: CEO → Manager → Nhân viên\n   FAQ anticipation + script trả lời câu hỏi khó\n\nPHẦN 3 — Training & Enablement\n   Ai cần training gì để thực thi thay đổi\n   Training just-in-time: đủ để làm, không quá tải\n   Xây Change Champion Network: chọn ai · vai trò · hỗ trợ thế nào\n\nPHẦN 4 — Implementation Roadmap\n   3 phase: Pilot 10% → Scale 50% → Full rollout 100%\n   Checklist Go-live mỗi phase · Cơ chế feedback nhanh 30 ngày đầu\n\nPHẦN 5 — Sustaining & Embedding\n   Cách 'khóa chặt' thay đổi vào văn hóa tránh revert sau 3 tháng\n   Metrics đo thành công change management\n   Lessons learned template cho lần sau", "tip": "Paste biên bản họp leadership để AI phân tích stakeholder position chính xác hơn\nYêu cầu AI viết 'Resistance Handling Playbook' riêng cho quản lý cấp trung — nhóm khó nhất\nDùng cho cả việc nhỏ (đổi dress code) lẫn việc lớn (đổi hệ thống HRIS toàn chuỗi)"}, {"id": "13", "title": "Quan hệ lao động & Tuân thủ pháp luật", "subtitle": "Labor Relations & Compliance", "when": "Rà soát hợp đồng lao động, xử lý kỷ luật, quản lý tranh chấp, compliance F&B", "for": "HR Manager, Legal HR, C&B Specialist trong chuỗi F&B đa địa điểm", "cat": "str", "vars": ["name", "loc", "hc", "wf", "sys", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nHệ thống HR:          {HR_SYSTEMS}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[LOẠI HỢP ĐỒNG LAO ĐỘNG ĐANG DÙNG PHỔ BIẾN]:\n[VẤN ĐỀ PHÁP LÝ / TRANH CHẤP ĐANG GẶP HOẶC LO NGẠI]:\n[QUY ĐỊNH NỘI BỘ: nội quy, thỏa ước lao động — có không và tình trạng]:", "steps": "PHẦN 1 — Rà soát hợp đồng & nội quy\n   Checklist 20 điểm theo BLLĐ 2019\n   Điều khoản dễ sai / dễ tranh chấp nhất trong F&B\n   Hướng dẫn xây Nội quy đúng luật và có thể thực thi thực tế\n\nPHẦN 2 — Quy trình kỷ luật lao động\n   Cảnh cáo → Khiển trách → Sa thải đúng luật từ A-Z\n   Checklist từng bước tránh kiện tụng\n   Template biên bản họp xử lý kỷ luật đúng hình thức\n   5 lỗi phổ biến nhất khi xử lý kỷ luật dẫn đến thua kiện\n\nPHẦN 3 — Quản lý tranh chấp\n   Quy trình xử lý khiếu nại nội bộ trước khi leo thang\n   Khi nào nên / không nên hòa giải\n   Hồ sơ cần chuẩn bị khi bị kiện ra Tòa án Lao động\n\nPHẦN 4 — Tuân thủ đặc thù F&B\n   Giờ làm ca đêm · Nghỉ bù · Lương làm thêm (quy định cụ thể)\n   Lao động chưa thành niên dưới 18 tuổi\n   ATVSLĐ trong nhà hàng: trách nhiệm chủ sử dụng lao động\n\nPHẦN 5 — Compliance Calendar\n   Lịch tuân thủ hàng năm: khai báo · nộp báo cáo · gia hạn hợp đồng\n   Checklist chuẩn bị thanh tra lao động\n   Tài liệu HR cần lưu trữ và thời hạn lưu trữ theo luật", "tip": "Paste trường hợp kỷ luật cụ thể (ẩn danh) để AI phân tích rủi ro và đề xuất hướng xử lý\n⚠️ Luôn xác nhận với luật sư trước khi áp dụng — AI có thể sai về điều khoản cụ thể\nDùng Phần 5 để xây Compliance Calendar tự động nhắc nhở trong Google Calendar"}, {"id": "14", "title": "Phát triển lãnh đạo & Succession Planning", "subtitle": "Leadership Development / Succession", "when": "Chương trình phát triển lãnh đạo, succession plan, coaching framework, HiPo identification", "for": "L&D Director, CHRO, CEO muốn xây pipeline lãnh đạo chuỗi F&B bền vững", "cat": "dev", "vars": ["name", "loc", "hc", "wf", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[CẤU TRÚC LÃNH ĐẠO: số cấp, số người mỗi cấp]:\n[THÁCH THỨC LÃNH ĐẠO ĐANG GẶP]:\n[VĂN HÓA LÃNH ĐẠO MUỐN XÂY: servant / coaching / directive]:\n[INVESTMENT SẴN SÀNG: ngân sách, thời gian]:", "steps": "PHẦN 1 — HiPo Identification\n   Khung đánh giá 3 trục: Learning Agility · Leadership Behavior · Performance Track Record\n   15 câu để manager đánh giá HiPo tiềm năng trong đội\n   Phân biệt 'giỏi việc hiện tại' vs. 'tiềm năng lãnh đạo'\n\nPHẦN 2 — Learning Journey 70-20-10 (12 tháng)\n   70%: trải nghiệm — stretch assignment · rotation · project lead\n   20%: qua người khác — mentoring · coaching · shadowing\n   10%: chương trình chính thức\n   → 10 stretch assignment phù hợp từng cấp lãnh đạo F&B\n\nPHẦN 3 — Coaching Framework\n   Xây coaching culture không cần thuê coach bên ngoài\n   7 câu hỏi coaching mọi manager cần thuộc lòng\n   GROW model trong 1-on-1 hàng tuần (thực hành, không lý thuyết)\n\nPHẦN 4 — Succession Planning\n   Succession Plan cho 5 vị trí critical: vị trí + ứng viên + gap + action\n   Talent Review process: chuẩn bị gì · ai tham gia · ra quyết định gì\n   Nên hay không nên communicate với ứng viên kế nhiệm?\n\nPHẦN 5 — Leadership Effectiveness\n   360-degree feedback đơn giản cho chuỗi F&B\n   15 câu đánh giá leadership behavior (không phải popularity contest)\n   Cách dùng kết quả 360 để xây IDP thực tế", "tip": "Paste org chart và danh sách ứng viên kế nhiệm (ẩn danh) để AI phân tích succession gap\nYêu cầu AI thiết kế 'Day-in-Life of a Great Store Manager' — dùng làm aspiration guide\nKết hợp Phần 1 + Phần 4 để chạy Talent Review quý hàng năm"}, {"id": "15", "title": "Chiến lược AI trong HR — Triển khai thực chiến", "subtitle": "AI HR Transformation", "when": "Lộ trình ứng dụng AI vào HR, đánh giá use case, quản lý rủi ro AI, xây năng lực AI cho team HR", "for": "CHRO, HR Director, HR Tech Lead muốn dẫn đầu AI transformation trong chuỗi F&B", "cat": "str", "vars": ["name", "loc", "hc", "wf", "sys", "lc", "tv", "ch"], "context_block": "Công ty / chuỗi:      {COMPANY_NAME}\nQuy mô vận hành:      {LOCATIONS}\nQuy mô nhân sự:       {HEADCOUNT}\nĐặc điểm nhân lực:    {WORKFORCE_PROFILE}\nHệ thống HR hiện có:  {HR_SYSTEMS}\nChi phí lao động:     {LABOR_COST_PCT}\nTỷ lệ turnover:       {TURNOVER_RATE}\nThách thức HR:        {HR_CHALLENGES}", "specific": "[TRÌNH ĐỘ CÔNG NGHỆ ĐỘI HR: sẵn sàng thay đổi ở mức nào]:\n[CÔNG CỤ AI/HR TECH ĐÃ DÙNG HOẶC ĐANG CÂN NHẮC]:\n[NGÂN SÁCH VÀ TIMELINE KỲ VỌNG]:\n[LO NGẠI CHÍNH VỀ AI: của lãnh đạo và nhân viên]:", "steps": "PHẦN 1 — AI Use Case Mapping\n   20 use case AI trong HR theo ma trận Impact × Complexity\n   Top 5 Quick Win: 90 ngày · chi phí thấp · ROI nhanh\n   Top 3 Game Changer: đầu tư dài hạn\n   Use case KHÔNG nên dùng AI (ethical · legal · cultural risk)\n\nPHẦN 2 — AI Readiness & Roadmap\n   20 câu đánh giá AI Readiness: data · tech · people · culture\n   Roadmap 18 tháng: Foundation (1-6) → Scale (7-12) → Optimize (13-18)\n   Milestones cụ thể + cách đo thành công mỗi phase\n\nPHẦN 3 — Implementation Plan\n   Với top 3 use case đã chọn: requirements · vendor criteria\n   Pilot design: ai · đâu · bao lâu · đo gì\n   Rollout plan + change management cần thiết\n\nPHẦN 4 — AI Ethics & Governance\n   5 nguyên tắc AI Ethics trong HR\n   Rủi ro bias trong AI-assisted hiring/performance + cách kiểm soát\n   AI Transparency Policy cho nhân viên\n   'Human-in-the-loop' cho quyết định quan trọng\n\nPHẦN 5 — AI Upskilling cho team HR\n   3 chương trình: Generalist · Specialist · Leader\n   10 prompt HR thực chiến mọi HR professional nên biết\n   Cách xây 'AI Learning Culture' trong đội HR", "tip": "Paste danh sách quy trình HR hiện tại (kể cả thủ công) để AI map use case cụ thể hơn\nYêu cầu AI viết Business Case cho ban lãnh đạo về khoản đầu tư AI-HR cụ thể\nSau khi đọc output, dùng riêng Prompt #01-14 để đi sâu vào từng chức năng HR"}];
+const CAT_LABELS = {"rec": "Tuyển dụng", "dev": "Phát triển", "perf": "Hiệu suất", "str": "Chiến lược", "cul": "Văn hóa"};
+const CAT_COLORS = {"rec": "#2BB5C8", "dev": "#4ECDC4", "perf": "#C9A84C", "str": "#1A6B8A", "cul": "#7B8F6E"};
+
+let currentCat = 'all';
+
+function v() {
+  return {
+    COMPANY_NAME: document.getElementById('f_name').value || '[COMPANY_NAME]',
+    LOCATIONS:    document.getElementById('f_loc').value  || '[LOCATIONS]',
+    HEADCOUNT:    document.getElementById('f_hc').value   || '[HEADCOUNT]',
+    WORKFORCE_PROFILE: document.getElementById('f_wf').value || '[WORKFORCE_PROFILE]',
+    CORE_VALUES:  document.getElementById('f_cu').value   || '[CORE_VALUES]',
+    HR_SYSTEMS:   document.getElementById('f_sys').value  || '[HR_SYSTEMS]',
+    TURNOVER_RATE:document.getElementById('f_tv').value   || '[TURNOVER_RATE]',
+    LABOR_COST_PCT:document.getElementById('f_lc').value  || '[LABOR_COST_PCT]',
+    HR_CHALLENGES:document.getElementById('f_ch').value   || '[HR_CHALLENGES]'
+  };
+}
+
+function fi(s, vals) {
+  let r = s;
+  for (const [k, val] of Object.entries(vals)) {
+    r = r.split('{' + k + '}').join(val);
+  }
+  return r;
+}
+
+function renderReadme(vals) {
+  const lines = [
+    '# COMPANY CONTEXT — AI HR ASSISTANT',
+    '',
+    'Bạn là AI HR Advisor đang hỗ trợ ' + vals.COMPANY_NAME + '.',
+    'Luôn áp dụng bối cảnh dưới đây khi trả lời.',
+    'Không hỏi lại thông tin đã có trong phần này.',
+    '',
+    '## Thông tin công ty',
+    '- Tên công ty / chuỗi:       ' + vals.COMPANY_NAME,
+    '- Quy mô vận hành:           ' + vals.LOCATIONS,
+    '- Quy mô nhân sự:            ' + vals.HEADCOUNT,
+    '- Đặc điểm lực lượng LĐ:     ' + vals.WORKFORCE_PROFILE,
+    '- Văn hóa / giá trị cốt lõi: ' + vals.CORE_VALUES,
+    '- Hệ thống HR / công nghệ:   ' + vals.HR_SYSTEMS,
+    '- Chi phí lao động:          ' + vals.LABOR_COST_PCT,
+    '- Tỷ lệ turnover hiện tại:   ' + vals.TURNOVER_RATE,
+    '',
+    '## Thách thức nhân sự đang ưu tiên',
+    vals.HR_CHALLENGES,
+    '',
+    '## Nguyên tắc khi tư vấn',
+    '1. Trả lời bằng tiếng Việt, giọng thực chiến — không học thuật',
+    '2. Mọi đề xuất phải tính đến quy mô chuỗi đa địa điểm',
+    '3. Nhân sự chủ yếu là Gen Z làm ca — đề xuất phải phù hợp đối tượng này',
+    '4. Ưu tiên giải pháp đo lường được bằng số liệu cụ thể',
+    '5. Khi cần thêm thông tin, hỏi tối đa 1 câu — không hỏi nhiều lần',
+    '',
+    '---',
+    '[Sau dòng này, bắt đầu câu hỏi hoặc paste prompt của bạn]'
+  ];
+
+  return lines.map(line => {
+    if (line.startsWith('# ')) return '<span class="rm-h">' + escHtml(line) + '</span>';
+    if (line.startsWith('## ')) return '<span class="rm-h">' + escHtml(line) + '</span>';
+    if (line.startsWith('- ')) {
+      const colon = line.indexOf(':');
+      if (colon > -1) {
+        return '<span class="rm-k">' + escHtml(line.substring(0, colon + 1)) + '</span><span class="rm-v">' + escHtml(line.substring(colon + 1)) + '</span>';
+      }
+    }
+    if (/^\d\./.test(line)) return '<span class="rm-n">' + escHtml(line) + '</span>';
+    if (line === '---') return '<span style="color:var(--border-bright)">---</span>';
+    return '<span style="color:var(--text-dim)">' + escHtml(line) + '</span>';
+  }).join('\n');
+}
+
+function escHtml(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderPromptBody(p, vals) {
+  const ctx = fi(p.context_block, vals);
+  const roleMap = {
+    name: vals.COMPANY_NAME,
+    loc: vals.LOCATIONS,
+    hc: vals.HEADCOUNT,
+    wf: vals.WORKFORCE_PROFILE,
+    cu: vals.CORE_VALUES,
+    sys: vals.HR_SYSTEMS,
+    tv: vals.TURNOVER_RATE,
+    lc: vals.LABOR_COST_PCT,
+    ch: vals.HR_CHALLENGES
+  };
+
+  const roleLine = '=== BỐI CẢNH TỔ CHỨC (đã điền sẵn từ Company Profile) ===';
+  const specLine = '=== THÔNG TIN CỤ THỂ (bạn điền vào đây) ===';
+
+  let body = '';
+
+  // Role declaration by prompt id
+  const roles = {
+    '01': 'Bạn là chuyên gia Talent Acquisition với 15 năm kinh nghiệm bán lẻ chuỗi F&B Đông Nam Á.',
+    '02': 'Bạn là Learning Experience Designer chuyên onboarding chuỗi F&B. Bạn biết: 69% nhân viên ở lại sau 3 năm nếu onboarding tốt.',
+    '03': 'Bạn là Learning Architect thiết kế năng lực cho chuỗi F&B Việt Nam. Bạn hiểu người học: chủ yếu Gen Z · dùng điện thoại · thời gian học hạn chế giữa ca.',
+    '04': 'Bạn là chuyên gia Performance Management chuyên ngành bán lẻ chuỗi. Bạn hiểu hiệu suất F&B đo bằng cả chỉ số thời gian thực lẫn hành vi dài hạn.',
+    '05': 'Bạn là chuyên gia Workforce Planning chuyên F&B chuỗi, dùng lens Finance-HR Hybrid. Chỉ số cốt lõi: RevPAMH (Revenue Per Available Man-Hour).',
+    '06': 'Bạn là chuyên gia Employee Experience chuyên đo gắn kết trong bán lẻ chuỗi. Bạn biết: 81% nhân sự F&B là Gen Z làm ca · Quản lý trực tiếp chiếm 70% quyết định ở lại.',
+    '07': 'Bạn là chuyên gia Compensation & Benefits chuyên ngành bán lẻ chuỗi VN. Bạn hiểu cạnh tranh lương F&B: gig economy + chuỗi quốc tế ngày càng gay gắt.',
+    '08': 'Bạn là Senior HRBP chuẩn bị Business Review hàng tháng với lãnh đạo cấp cao chuỗi F&B. Vai trò: chuyển dữ liệu nhân sự thành insight kinh doanh — KHÔNG phải báo cáo hành chính.',
+    '09': 'Bạn là chuyên gia Talent Retention chuyên F&B và bán lẻ chuỗi. Bạn biết: tỷ lệ turnover ngành F&B VN trung bình 35-60%/năm.',
+    '10': 'Bạn là chuyên gia Employer Branding chuyên ngành F&B và bán lẻ chuỗi VN. Bạn hiểu: F&B không phải lựa chọn đầu tiên của nhiều ứng viên Gen Z — có thể thay đổi điều đó.',
+    '11': 'Bạn là HR Analytics Specialist chuyên chuyển dữ liệu nhân sự thành insight kinh doanh.',
+    '12': 'Bạn là chuyên gia Change Management trong môi trường bán lẻ chuỗi phức tạp. Bạn hiểu: hàng trăm địa điểm · nhiều tầng quản lý · nhân viên frontline khó tiếp cận thông tin.',
+    '13': 'Bạn là chuyên gia tư vấn Quan hệ Lao động và Tuân thủ Pháp luật. Bạn am hiểu BLLĐ Việt Nam 2019 và quy định đặc thù F&B.',
+    '14': 'Bạn là chuyên gia Leadership Development chuyên ngành F&B chuỗi.',
+    '15': 'Bạn là AI in HR Strategist chuyên giúp chuỗi F&B Đông Nam Á ứng dụng AI vào HR có hệ thống.\nTriết lý: High-Tech + High-Touch.'
+  };
+
+  const role = roles[p.id] || '';
+  body += colorLine(role, 'role') + '\n\n';
+  body += '<span class="pm-h">=== BỐI CẢNH TỔ CHỨC (đã điền sẵn từ Company Profile) ===</span>\n';
+  
+  ctx.split('\n').forEach(line => {
+    const colon = line.indexOf(':');
+    if (colon > -1) {
+      body += '<span class="pm-k">' + escHtml(line.substring(0, colon + 1)) + '</span><span class="pm-v">' + escHtml(line.substring(colon + 1)) + '</span>\n';
+    } else {
+      body += escHtml(line) + '\n';
+    }
+  });
+
+  body += '\n<span class="pm-h">=== THÔNG TIN CỤ THỂ (bạn điền vào đây) ===</span>\n';
+  p.specific.split('\n').forEach(line => {
+    body += '<span class="pm-f">' + escHtml(line) + '</span>\n';
+  });
+
+  body += '\n';
+  p.steps.split('\n').forEach(line => {
+    if (/^(BƯỚC|MODULE|PHẦN)\s/.test(line) || line.startsWith('===')) {
+      body += '<span class="pm-p">' + escHtml(line) + '</span>\n';
+    } else if (line.startsWith('⚠️') || line.startsWith('Triết lý')) {
+      body += '<span class="pm-n">' + escHtml(line) + '</span>\n';
+    } else if (line.trim() === '') {
+      body += '\n';
+    } else {
+      body += '<span class="pm-plain">' + escHtml(line) + '</span>\n';
+    }
+  });
+
+  return body;
+}
+
+function colorLine(line, type) {
+  return '<span class="pm-plain">' + escHtml(line) + '</span>';
+}
+
+function getPlainPrompt(p, vals) {
+  const ctx = fi(p.context_block, vals);
+  const roles = {
+    '01': 'Bạn là chuyên gia Talent Acquisition với 15 năm kinh nghiệm bán lẻ chuỗi F&B Đông Nam Á.',
+    '02': 'Bạn là Learning Experience Designer chuyên onboarding chuỗi F&B.',
+    '03': 'Bạn là Learning Architect thiết kế năng lực cho chuỗi F&B Việt Nam.',
+    '04': 'Bạn là chuyên gia Performance Management chuyên ngành bán lẻ chuỗi.',
+    '05': 'Bạn là chuyên gia Workforce Planning chuyên F&B chuỗi, dùng lens Finance-HR Hybrid. Chỉ số cốt lõi: RevPAMH.',
+    '06': 'Bạn là chuyên gia Employee Experience chuyên đo gắn kết trong bán lẻ chuỗi.',
+    '07': 'Bạn là chuyên gia Compensation & Benefits chuyên ngành bán lẻ chuỗi VN.',
+    '08': 'Bạn là Senior HRBP chuẩn bị Business Review hàng tháng với lãnh đạo cấp cao chuỗi F&B.',
+    '09': 'Bạn là chuyên gia Talent Retention chuyên F&B và bán lẻ chuỗi.',
+    '10': 'Bạn là chuyên gia Employer Branding chuyên ngành F&B và bán lẻ chuỗi VN.',
+    '11': 'Bạn là HR Analytics Specialist chuyên chuyển dữ liệu nhân sự thành insight kinh doanh.',
+    '12': 'Bạn là chuyên gia Change Management trong môi trường bán lẻ chuỗi phức tạp.',
+    '13': 'Bạn là chuyên gia tư vấn Quan hệ Lao động và Tuân thủ Pháp luật. Am hiểu BLLĐ Việt Nam 2019.',
+    '14': 'Bạn là chuyên gia Leadership Development chuyên ngành F&B chuỗi.',
+    '15': 'Bạn là AI in HR Strategist chuyên giúp chuỗi F&B Đông Nam Á ứng dụng AI vào HR có hệ thống. Triết lý: High-Tech + High-Touch.'
+  };
+  return [
+    roles[p.id] || '',
+    '',
+    '=== BỐI CẢNH TỔ CHỨC (đã điền sẵn từ Company Profile) ===',
+    ctx,
+    '',
+    '=== THÔNG TIN CỤ THỂ (bạn điền vào đây) ===',
+    p.specific,
+    '',
+    p.steps
+  ].join('\n');
+}
+
+function buildCards(vals, cat) {
+  const panel = document.getElementById('promptsPanel');
+  panel.innerHTML = '';
+  const nav = document.getElementById('promptNav');
+  nav.innerHTML = '';
+
+  PROMPTS.forEach(p => {
+    if (cat !== 'all' && p.cat !== cat) return;
+
+    const color = CAT_COLORS[p.cat] || '#2BB5C8';
+    const catLabel = CAT_LABELS[p.cat] || p.cat;
+
+    // nav item
+    const ni = document.createElement('div');
+    ni.className = 'nav-item';
+    ni.dataset.id = p.id;
+    ni.innerHTML = `
+      <span class="nav-num">#${p.id}</span>
+      <span class="nav-title">${p.title}</span>
+      <span class="nav-cat" style="background:${color}"></span>
+    `;
+    ni.onclick = () => {
+      document.getElementById('card-' + p.id)?.scrollIntoView({behavior:'smooth', block:'start'});
+      document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+      ni.classList.add('active');
+    };
+    nav.appendChild(ni);
+
+    // card
+    const card = document.createElement('div');
+    card.className = 'prompt-card';
+    card.id = 'card-' + p.id;
+
+    const bodyHtml = renderPromptBody(p, vals);
+
+    card.innerHTML = `
+      <div class="card-header" onclick="toggleCard('${p.id}')">
+        <span class="card-num">#${p.id}</span>
+        <div style="flex:1;min-width:0">
+          <div class="card-title">${p.title}</div>
+          <div class="card-sub">${p.subtitle}</div>
+        </div>
+        <span class="card-cat" style="background:${color}22;color:${color};border:1px solid ${color}44">${catLabel}</span>
+        <span class="card-chevron">▾</span>
+      </div>
+      <div class="card-body">
+        <div class="card-meta">
+          <span class="meta-badge"><strong>Dùng khi:</strong> ${p.when}</span>
+          <span class="meta-badge"><strong>Phù hợp:</strong> ${p.for}</span>
+        </div>
+        <div class="prompt-box">
+          <div class="pb-header">
+            <span class="pb-label">📋 FULL PROMPT — Copy &amp; điền thông tin [IN HOA]</span>
+            <button class="copy-btn" id="cpbtn-${p.id}" onclick="copyCard('${p.id}')">Copy</button>
+          </div>
+          <div class="pb-body" id="pbody-${p.id}">${bodyHtml}</div>
+        </div>
+        <div class="tips-box">
+          <div class="tips-label">💡 Tips nâng cao</div>
+          <div class="tips-text">${escHtml(p.tip)}</div>
+        </div>
+      </div>
+    `;
+    panel.appendChild(card);
+  });
+}
+
+function toggleCard(id) {
+  const card = document.getElementById('card-' + id);
+  if (!card) return;
+  card.classList.toggle('open');
+}
+
+function live() {
+  const vals = v();
+  document.getElementById('readmePreview').innerHTML = renderReadme(vals);
+  updBodies(vals);
+}
+
+function updBodies(vals) {
+  PROMPTS.forEach(p => {
+    const el = document.getElementById('pbody-' + p.id);
+    if (el) el.innerHTML = renderPromptBody(p, vals);
+  });
+}
+
+function filterCat(cat, btn) {
+  currentCat = cat;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildCards(v(), cat);
+}
+
+function copyReadme() {
+  const vals = v();
+  const lines = [
+    '# COMPANY CONTEXT — AI HR ASSISTANT',
+    '',
+    'Bạn là AI HR Advisor đang hỗ trợ ' + vals.COMPANY_NAME + '.',
+    'Luôn áp dụng bối cảnh dưới đây khi trả lời.',
+    'Không hỏi lại thông tin đã có trong phần này.',
+    '',
+    '## Thông tin công ty',
+    '- Tên công ty / chuỗi:       ' + vals.COMPANY_NAME,
+    '- Quy mô vận hành:           ' + vals.LOCATIONS,
+    '- Quy mô nhân sự:            ' + vals.HEADCOUNT,
+    '- Đặc điểm lực lượng LĐ:     ' + vals.WORKFORCE_PROFILE,
+    '- Văn hóa / giá trị cốt lõi: ' + vals.CORE_VALUES,
+    '- Hệ thống HR / công nghệ:   ' + vals.HR_SYSTEMS,
+    '- Chi phí lao động:          ' + vals.LABOR_COST_PCT,
+    '- Tỷ lệ turnover hiện tại:   ' + vals.TURNOVER_RATE,
+    '',
+    '## Thách thức nhân sự đang ưu tiên',
+    vals.HR_CHALLENGES,
+    '',
+    '## Nguyên tắc khi tư vấn',
+    '1. Trả lời bằng tiếng Việt, giọng thực chiến — không học thuật',
+    '2. Mọi đề xuất phải tính đến quy mô chuỗi đa địa điểm',
+    '3. Nhân sự chủ yếu là Gen Z làm ca — đề xuất phải phù hợp đối tượng này',
+    '4. Ưu tiên giải pháp đo lường được bằng số liệu cụ thể',
+    '5. Khi cần thêm thông tin, hỏi tối đa 1 câu — không hỏi nhiều lần',
+    '',
+    '---',
+    '[Sau dòng này, bắt đầu câu hỏi hoặc paste prompt của bạn]'
+  ].join('\n');
+
+  navigator.clipboard.writeText(lines).then(() => {
+    const btn = document.getElementById('copyReadmeBtn');
+    btn.textContent = '✓ Đã copy README';
+    btn.classList.add('copied');
+    showToast('README System Prompt đã copy!');
+    setTimeout(() => {
+      btn.textContent = 'Copy README System Prompt';
+      btn.classList.remove('copied');
+    }, 2500);
+  });
+}
+
+function copyCard(id) {
+  const p = PROMPTS.find(x => x.id === id);
+  if (!p) return;
+  const vals = v();
+  const plain = getPlainPrompt(p, vals);
+  navigator.clipboard.writeText(plain).then(() => {
+    const btn = document.getElementById('cpbtn-' + id);
+    if (btn) {
+      btn.textContent = '✓ Copied';
+      btn.classList.add('copied');
+      showToast('Prompt #' + id + ' đã copy!');
+      setTimeout(() => {
+        btn.textContent = 'Copy';
+        btn.classList.remove('copied');
+      }, 2000);
+    }
+  });
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = '✓ ' + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  buildCards(v(), 'all');
+  live();
+});
+</script>
+</body>
+</html>
